@@ -1,92 +1,117 @@
-RankPlugin
-一个为 Mohist 核心量身定制的轻量级 Rank 插件
-无需 Vault、无需其他依赖，仅需一个 rank.yml 即可为朋友间的微型服务器提供简单的身份标识和聊天美化功能。
+# RankPlugin
 
-✨ 特性
-零依赖 – 不依赖 Vault、PlaceholderAPI 或任何第三方插件
+一个为 **Mohist 核心**量身定制的轻量级 Rank 称号插件。
+无需 Vault、无需 PlaceholderAPI，仅需一个 `rank.yml`，就能给朋友服/微型服加上称号、Tab 前缀和聊天格式。
 
-手动配置 – 通过 rank.yml 自由定义 Rank 的前缀、后缀和聊天格式
+## ✨ 特性
 
-多彩样式 – 支持颜色代码（& 符号）、彩虹字和闪烁字（客户端需支持）
+- **零依赖** —— 不依赖 Vault / PlaceholderAPI / 任何第三方插件
+- **称号三合一** —— 同时作用于 **Tab 列表（前缀 + 后缀）** 与 **聊天内容**（格式完全自定义）
+- **彩虹 / 闪烁特效** —— 前缀后缀动态变色，Tab、头顶名字与聊天同步动画
+- **私有计分板兼容** —— 自动把 Team 同步到玩家的个人计分板，装了经济/计分板类插件也不会吞掉称号
+- **对外 API（v1.1.0 新增）** —— 其他插件可动态注册/给予称号、监听变更事件，**支持离线玩家**，详见 [API说明.md](RankPlugin/API说明.md)
+- **自动生成配置** —— 首次启动自动生成 `rank.yml` 模板
+- **专为 Mohist 优化** —— 通过重建聊天消息，修复 Mohist 下玩家名显示为 `<user>` 的问题
+- **轻量开源** —— 整个插件只有十几 KB，代码清晰，方便二次修改
 
-自动生成配置 – 首次启动自动生成 rank.yml 模板，方便你快速上手
+## 📦 安装
 
-专为 Mohist 优化 – 通过拦截聊天事件，修复原版 Mohist 下玩家名显示为 <user> 的问题
+1. 从 [Releases](https://github.com/lcxws/MohistLightRankFix/releases) 下载 `RankPlugin-1.1.0.jar`
+2. 放入服务端 `plugins/` 文件夹
+3. 重启服务端（`/reload` 不推荐）
+4. 编辑自动生成的 `plugins/RankPlugin/rank.yml`
+5. 执行 `/rank reload` 即时生效
 
-开源且轻量 – 整个插件仅几 KB，代码清晰，方便二次修改
+环境要求：**Mohist 1.20.1**、Java 17。
 
-📦 安装
-下载 RankPlugin-1.0.1.jar
+## ⚙️ 配置文件 `rank.yml`
 
-将 jar 文件放入服务端的 plugins/ 文件夹
-
-重启服务端（或使用 /reload，但建议重启）
-
-插件会自动生成 plugins/RankPlugin/rank.yml 配置文件
-
-按需编辑 rank.yml，然后执行 /rank reload 重载配置
-
-⚙️ 配置文件 (rank.yml)
-基本结构
-yaml
-# 聊天格式全局占位符：
-# %1$s = 玩家名, %2$s = 消息内容
-# 示例: "&4[&c管理员&4] &f%1$s&7: &f%2$s"
-
+```yaml
+# chat = 聊天格式: %1$s=玩家名, %2$s=消息
+# prefix/suffix = Tab 列表与头顶名字的前缀/后缀
 ranks:
-  管理员:                     # Rank 名称（不能重复）
-    prefix: '&4[&c管理员&4]'   # 前缀
-    suffix: '&4'              # 后缀（置于玩家名之后）
-    chat: '&4[&c管理员&4] &r%1$s&7: &f%2$s'  # 自定义聊天格式（覆盖全局）
-    rainbow: false            # 是否启用彩虹字
-    blink: false              # 是否启用闪烁效果
-    blinkColor: '&6'          # 闪烁时的颜色（仅当 blink: true 时生效）
-
-  普通玩家:
-    prefix: '&7[玩家]'
-    suffix: '&f'
-    chat: '&7[玩家] &f%1$s&7: &f%2$s'
+  管理员:
+    prefix: '&4[&c管理员&4]'
+    suffix: '&4'
+    chat: '&4[&c管理员&4] &r%1$s&7: &f%2$s'
     rainbow: false
     blink: false
     blinkColor: '&6'
 
-🎮 命令与权限
-所有命令均需 OP 权限 或拥有 rankplugin.admin 权限节点。
+  战神:                       # 彩虹特效示例
+    prefix: '&c[&4⚔&c]'
+    suffix: '&c'
+    chat: '&c[&4⚔&c] &r%1$s&7: &f%2$s'
+    rainbow: true
+    blink: false
+    blinkColor: '&f'
 
-命令	说明	权限
-/rank give <玩家名> <Rank名>	为指定玩家设置 Rank	rankplugin.admin
-/rank remove <玩家名>	移除指定玩家的 Rank	rankplugin.admin
-/rank list	列出所有已定义的 Rank 名称	rankplugin.admin
-/rank reload	重载 rank.yml 配置文件	rankplugin.admin
-提示：若未配置权限插件，OP 玩家可直接使用以上命令。
+  普通:
+    prefix: ''
+    suffix: ''
+    chat: '&7%1$s&7: &f%2$s'
+    rainbow: false
+    blink: false
 
-⚠️ 已知问题与限制
-Forge 模组聊天监听失效
-由于插件通过 setCancelled(true) 拦截了原始聊天事件，因此所有依赖 Forge ServerChatEvent 的模组（如某些聊天指令模组）将无法监听到玩家的聊天内容。这是为了修复 Mohist 下玩家名显示异常而做出的必要牺牲。
+# 玩家名 -> 称号名（/rank give、/rank remove 会自动维护并保存）
+players: {}
+```
 
+| 字段 | 说明 |
+|------|------|
+| `prefix` / `suffix` | Tab 列表与头顶名字的前缀/后缀（支持 `&` 颜色码） |
+| `chat` | 聊天格式模板，`%1$s` = 玩家名，`%2$s` = 消息 |
+| `rainbow` | 彩虹特效：Tab/头顶名字颜色循环 |
+| `blink` | 闪烁特效：在 `suffix` 颜色与 `blinkColor` 之间交替 |
+| `players` | 玩家名 → 称号名；也可手动编辑后 `/rank reload` |
 
-仅支持 Mohist 核心
-本插件专为 Mohist 1.20.1 设计，在纯 Bukkit/Spigot 或 Paper 服务端上可能无法正常工作（因为不存在 <user> 问题），请勿用于其他核心。
+## 🎮 命令与权限
 
-🔧 开发者信息
-主类：com.mohistmc.rankplugin.Main
+| 命令 | 说明 |
+|------|------|
+| `/rank give <玩家名> <称号名>` | 给该玩家设置称号（需在线） |
+| `/rank remove <玩家名>` | 移除玩家的称号 |
+| `/rank list` | 列出所有已定义的称号（带样式预览） |
+| `/rank reload` | 重载 `rank.yml` |
 
-API 版本：1.20
+权限节点：`rankplugin.admin`（默认 **OP**）。没装权限插件时 OP 直接可用；装了 LuckPerms 等可把该节点授给任意组。
 
-构建：无外部依赖，直接编译即可
+## 🔌 对外 API（v1.1.0+）
 
-🧠 开发备注：本插件的核心逻辑由 AI 辅助生成，作者进行了调试、适配和集成，所有代码均在指定环境中经过测试，确保稳定运行。
+其他插件可动态注册称号、给任意玩家（含离线）设置称号、监听可取消事件：
 
-欢迎 Fork 并提交 Pull Request，但请保留原作者信息。
+```java
+// 动态注册 + 给予（无需重启，自动持久化）
+RankAPI.registerRank("活动冠军", "&6[&e🏆冠军&6]", " &e🏆",
+        "&6[&e🏆冠军&6] &r%1$s&7: &f%2$s");
+RankAPI.giveRank("Steve", "活动冠军");   // 离线玩家上线后自动生效
+```
 
-📄 许可证
-本项目采用 MIT License 开源，你可以自由使用、修改、分发，但必须保留版权声明。
+事件：`PlayerRankChangeEvent` / `RankRegisteredEvent` / `RankUnregisteredEvent`（均可取消）。
+完整接入方式、方法表与示例见 [API说明.md](RankPlugin/API说明.md)。
 
-🙏 致谢
-感谢 MohistMC 团队为混合端做出的努力
+## ⚠️ 已知问题与限制
 
-感谢所有在 Mohist 环境下奋斗的服务器管理员
+- **Forge 模组聊天监听失效**：插件在最高优先级取消 `AsyncPlayerChatEvent` 并重建聊天消息，依赖 Forge `ServerChatEvent` 的模组将收不到玩家聊天（这是修复 Mohist `<user>` 问题的必要代价）。
+- **主要面向 Mohist 1.20.1**：在 Spigot/Paper 1.20+ 理论可用但未逐一测试；聊天重建可能影响聊天签名/举报功能。
+- **玩家数据以玩家名存储**：与旧版一致，改名后需重新给予（API 同理）。
 
-🧠 特别感谢 AI 工具在代码生成和调试过程中提供的辅助支持，让这个轻量级插件能够快速落地。
+## 🔧 构建
 
+```bash
+./gradlew build
+# 产物: build/libs/RankPlugin-1.1.0.jar
+```
 
+Mohist 开发包（`com.mohistmc:mohistdev:1.20.1`）由 Gradle 自动下载，无需手动放 jar。JDK 17。
+
+## 📄 许可证
+
+[MIT](LICENSE) © 2026 Lcxws
+
+> 开发备注（作者原话）：核心逻辑由 AI 辅助生成，作者进行了调试、适配与集成，并在实际服务器中验证。
+
+## 🙏 致谢
+
+- [MohistMC](https://mohistmc.com/) 团队为混合端做出的努力
+- 所有在 Mohist 环境下奋斗的服务器管理员

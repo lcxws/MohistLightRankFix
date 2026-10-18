@@ -1,8 +1,16 @@
 name: RankPlugin
 main: com.mohistmc.rankplugin.Main
-version: 1.0.1
+version: 1.1.0
 api-version: '1.20'
+# 其他插件请在本插件之前加载：在你们的 plugin.yml 里写 depend: [RankPlugin]
 commands:
   rank:
     description: Rank管理命令
     usage: /rank <give|remove|list|reload>
+    permission: rankplugin.admin
+    permission-message: "§c你没有权限"
+
+permissions:
+  rankplugin.admin:
+    description: 使用 /rank 管理命令（give/remove/list/reload）及 Tab 补全
+    default: op
